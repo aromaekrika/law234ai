@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-
+import BackButton from "../components/BackButton";
 function Sidebar() {
   return (
     <div className="sidebar">
+      <BackButton />
 
       <h2 className="logo">Law234AI</h2>
 

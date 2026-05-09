@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import BackButton from "../../components/BackButton";
 function ChatPage() {
   const [messages, setMessages] = useState([
     {
@@ -10,20 +10,43 @@ function ChatPage() {
 
   const [input, setInput] = useState("");
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
+const sendMessage = async () => {
+  if (!input.trim()) return;
 
-    const newMessages = [
-      ...messages,
-      { sender: "user", text: input },
-      { sender: "ai", text: "This is a sample AI response." }
-    ];
+  const userMsg = { sender: "user", text: input };
+  setMessages((prev) => [...prev, userMsg]);
 
-    setMessages(newMessages);
-    setInput("");
-  };
+  const question = input;
+  setInput("");
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: question
+      })
+    });
+
+    const data = await res.json();
+
+    setMessages((prev) => [
+      ...prev,
+      { sender: "ai", text: data.response }
+    ]);
+
+  } catch (error) {
+    setMessages((prev) => [
+      ...prev,
+      { sender: "ai", text: "Server connection failed." }
+    ]);
+  }
+};
 
   return (
+    
     <div className="chat-container">
 
       {/* CHAT AREA */}
@@ -63,6 +86,7 @@ function ChatPage() {
       </div>
 
     </div>
+    
   );
 }
 

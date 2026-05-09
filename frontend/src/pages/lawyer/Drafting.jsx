@@ -9,11 +9,52 @@ function Drafting() {
     setOutput(`Generated ${docType} under Nigerian law...`);
   };
 
-  const downloadPDF = () => {
-    const doc = new jsPDF();
-    doc.text(output, 10, 10);
-    doc.save("legal-document.pdf");
-  };
+
+
+  const generateDraft = async () => {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/draft", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: `Draft a professional Nigerian legal document:
+        
+        Type: ${docType}
+        Details: ${details}
+        
+        Make it formal and complete.`
+      })
+    });
+
+    const data = await res.json();
+    setDraft(data.response);
+
+  } catch {
+    setDraft("Failed to generate document.");
+  }
+};
+
+const downloadPDF = async () => {
+  const res = await fetch("http://127.0.0.1:8000/draft-pdf", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      content: draft
+    })
+  });
+
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "legal_document.pdf";
+  a.click();
+};
 
   return (
     <div>

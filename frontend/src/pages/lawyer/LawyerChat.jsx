@@ -1,6 +1,8 @@
 import { useState } from "react";
-
+import BackButton from "../../components/BackButton";
+<BackButton />
 function LawyerChat() {
+  
   const [messages, setMessages] = useState([
     {
       sender: "ai",
@@ -12,22 +14,47 @@ function LawyerChat() {
 
   const [input, setInput] = useState("");
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
+const sendMessage = async () => {
+  if (!input.trim()) return;
 
-    setMessages([
-      ...messages,
-      { sender: "user", text: input },
-      {
-        sender: "ai",
-        summary: "AI generated summary",
-        law: "Applicable law here",
-        recommendation: "Recommended action here"
-      }
+  const userMsg = { sender: "user", text: input };
+  setMessages(prev => [...prev, userMsg]);
+
+  const question = input;
+  setInput("");
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: `You are a Nigerian legal assistant. Structure your answer as:
+        
+        1. Summary
+        2. Relevant Law
+        3. Legal Insight
+        4. Recommendation
+        
+        Question: ${question}`
+      })
+    });
+
+    const data = await res.json();
+
+    setMessages(prev => [
+      ...prev,
+      { sender: "ai", text: data.response }
     ]);
 
-    setInput("");
-  };
+  } catch {
+    setMessages(prev => [
+      ...prev,
+      { sender: "ai", text: "Error connecting to AI" }
+    ]);
+  }
+};
 
   return (
     <div className="lawyer-chat-layout">

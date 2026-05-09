@@ -1,20 +1,40 @@
 import os
 from dotenv import load_dotenv
-from groq import Groq
+from openai import OpenAI
 
 load_dotenv()
 
-client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
+client = OpenAI(
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1"
 )
 
-def query_groq(prompt):
-    response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=[
-            {"role": "system", "content": "You are a professional Nigerian lawyer."},
-            {"role": "user", "content": prompt}
-        ]
-    )
+FREE_MODELS = [
+    "qwen/qwen-2.5-7b-instruct:free",
+    "microsoft/phi-3-mini-128k-instruct:free",
+    "google/gemma-2-9b-it:free",
+    "mistralai/mistral-7b-instruct:free",
+]
 
-    return response.choices[0].message.content
+def query_groq(prompt):
+    last_error = None
+
+    for model_name in FREE_MODELS:
+        try:
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=[
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0.7
+            )
+
+            text = response.choices[0].message.content
+            if text:
+                return text
+
+        except Exception as e:
+            last_error = e
+            continue
+
+    return f"AI service temporarily unavailable. Last error: {str(last_error)}"

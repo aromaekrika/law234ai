@@ -4,7 +4,16 @@ from app.services.ai_service import query_groq
 from fastapi.responses import FileResponse
 from app.services.pdf_service import create_pdf
 from fastapi import UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class ChatRequest(BaseModel):
     message: str
